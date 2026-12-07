@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Instalment Application</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #f8f9fa;
+      --bg-card: #ffffff;
+      --text-primary: #111827;
+      --text-secondary: #4b5563;
+      --text-muted: #6b7280;
+      --border-color: #e5e7eb;
+      --border-focus: #111827;
+      --accent-dark: #111827;
+      --accent-green: #16a34a;
+      --accent-green-bg: #f0fdf4;
+      --pill-bg: #f3f4f6;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-pill: 9999px;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.5;
+      padding: 32px 16px 64px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    /* Hero Title Section */
+    .page-header {
+      margin-bottom: 28px;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .page-title {
+      font-size: clamp(28px, 4vw, 38px);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      line-height: 1.15;
+      margin-bottom: 8px;
+    }
+
+    .page-subtitle {
+      font-size: 15px;
+      color: var(--text-secondary);
+    }
+
+    /* Main 2-Column Layout */
+    .layout-grid {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .form-column {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .step-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--accent-dark);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .section-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .section-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Form Grid & Inputs */
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .field-full {
+      grid-column: 1 / -1;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label.field-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .optional-tag {
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    input[type="date"],
+    select {
+      width: 100%;
+      height: 42px;
+      padding: 0 12px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text-primary);
+      background-color: #fff;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input::placeholder {
+      color: #9ca3af;
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.08);
+    }
+
+    /* Phone input with flag prefix */
+    .phone-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .phone-prefix {
+      position: absolute;
+      left: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      pointer-events: none;
+      border-right: 1px solid var(--border-color);
+      padding-right: 8px;
+    }
+
+    .phone-input-wrap input {
+      padding-left: 72px;
+    }
+
+    /* Radio Pill Groups */
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill-option {
+      position: relative;
+    }
+
+    .pill-option input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .pill-option span {
+      display: inline-block;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: var(--pill-bg);
+      border: 1px solid transparent;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+
+    .pill-option input[type="radio"]:checked + span {
+      background: var(--accent-dark);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .pill-option span:hover {
+      border-color: #d1d5db;
+    }
+
+    /* Tenure Selector */
+    .tenure-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .tenure-card {
+      position: relative;
+    }
+
+    .tenure-card input {
+      position: absolute;
+      opacity: 0;
+    }
+
+    .tenure-card div {
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 10px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tenure-card strong {
+      display: block;
+      font-size: 14px;
+      color: var(--text-primary);
+    }
+
+    .tenure-card small {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .tenure-card input:checked + div {
+      border-color: var(--accent-dark);
+      background: #f9fafb;
+      box-shadow: 0 0 0 1px var(--accent-dark);
+    }
+
+    /* Document Checklist Grid */
+    .docs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .doc-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      background: #fafafa;
+    }
+
+    .doc-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: #fff;
+      border: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--text-primary);
+    }
+
+    .doc-item h4 {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 2px;
+    }
+
+    .doc-item p {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* Consent Checkbox */
+    .consent-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 16px;
+      background: #fff;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .consent-box input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      margin-top: 2px;
+      accent-color: var(--accent-dark);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: sticky;
+      top: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .summary-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .summary-placeholder {
+      font-size: 13px;
+      color: var(--text-muted);
+      padding: 14px;
+      background: #f9fafb;
+      border-radius: var(--radius-md);
+      border: 1px dashed var(--border-color);
+    }
+
+    .summary-details {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .summary-details.active {
+      display: flex;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-secondary);
+    }
+
+    .summary-row.total {
+      border-top: 1px solid var(--border-color);
+      padding-top: 10px;
+      margin-top: 4px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    /* Submit Button */
+    .btn-submit {
+      width: 100%;
+      height: 48px;
+      background: var(--accent-dark);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-submit:hover {
+      background: #1f2937;
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .submit-note {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 10px;
+      line-height: 1.4;
+    }
+
+    /* Process Steps List */
+    .process-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .process-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .process-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--pill-bg);
+      color: var(--text-primary);
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* Status Alert */
+    .alert {
+      display: none;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 500;
+      margin-top: 12px;
+    }
+
+    .alert.success {
+      display: block;
+      background: var(--accent-green-bg);
+      color: #166534;
+      border: 1px solid #bbf7d0;
+    }
+
+    .alert.error {
+      display: block;
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 900px) {
+      .layout-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: static;
+      }
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 20px 12px 48px;
+      }
+
+      .card {
+        padding: 18px;
+      }
+
+      .field-grid,
+      .docs-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .tenure-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="container">
+    <!-- Title Header (Form Intro Only) -->
+    <div class="page-header">
+      <div class="eyebrow">EASY MONTHLY INSTALMENTS</div>
+      <h1 class="page-title">INSTALMENT APPLICATION.</h1>
+      <p class="page-subtitle">Takes about 5 minutes. Pay 30% on delivery and the rest over 3 to 12 months.</p>
+    </div>
+
+    <form id="instalmentForm" class="layout-grid">
+      <!-- Left Column: Form Sections -->
+      <div class="form-column">
+
+        <!-- Section 1: Your Plan -->
+        <section class="card">
+          <div class="section-header">
+            <span class="step-badge">1</span>
+            <div>
+              <h2 class="section-title">Your plan</h2>
+              <p class="section-desc">Choose the product and how many months you'd like to pay over.</p>
+            </div>
+          </div>
+
+          <div class="field-grid">
+            <div class="form-group field-full">
+              <label class="field-label" for="productSelect">Product you want on instalments</label>
+              <select id="productSelect" name="product" required>
+                <option value="" data-price="0">Choose a product</option>
+                <option value="iPhone 15 Pro Max (256GB)" data-price="445000">iPhone 15 Pro Max (256GB) — Rs. 445,000</option>
+                <option value="Samsung Galaxy S24 Ultra" data-price="389000">Samsung Galaxy S24 Ultra — Rs. 389,000</option>
+                <option value="Gree 1.5 Ton Inverter AC" data-price="168000">Gree 1.5 Ton Inverter AC — Rs. 168,000</option>
+                <option value="Dawlance Double Door Refrigerator" data-price="112000">Dawlance Double Door Refrigerator — Rs. 112,000</option>
+                <option value="TCL 55-inch 4K QLED Smart TV" data-price="145000">TCL 55-inch 4K QLED Smart TV — Rs. 145,000</option>
+                <option value="Haier Automatic Washing Machine" data-price="84000">Haier Automatic Washing Machine — Rs. 84,000</option>
+              </select>
+            </div>
+
+            <div class="form-group field-full">
+              <label class="field-label">Instalment duration</label>
+              <div class="tenure-grid">
+                <label class="tenure-card">
+                  <input type="radio" name="months" value="3" checked>
+                  <div><strong>3 Months</strong><small>Low markup</small></div>
+                </label>
+                <label class="tenure-card">
+                  <input type="radio" name="months" value="6">
+                  <div><strong>6 Months</strong><small>Popular</small></div>
+                </label>
+                <label class="tenure-card">
+                  <input type="radio" name="months" value="9">
+                  <div><strong>9 Months</strong><small>Balanced</small></div>
+                </label>
+                <label class="tenure-card">
+                  <input type="radio" name="months" value="12">
+                  <div><strong>12 Months</strong><small>Lowest monthly</small></div>
+                </label>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: About You -->
+        <section class="card">
+          <div class="section-header">
+            <span class="step-badge">2</span>
+            <div>
+              <h2 class="section-title">About you</h2>
+              <p class="section-desc">Enter your details exactly as they appear on your CNIC.</p>
+            </div>
+          </div>
+
+          <div class="field-grid">
+            <div class="form-group">
+              <label class="field-label" for="fullName">Full name</label>
+              <input type="text" id="fullName" name="fullName" placeholder="As on CNIC" required>
+            </div>
+
+            <div class="form-group">
+              <label class="field-label" for="guardianName">Father's or husband's name</label>
+              <input type="text" id="guardianName" name="guardianName" placeholder="As on CNIC" required>
+            </div>
+
+            <div class="form-group">
+              <label class="field-label" for="dob">Date of birth</label>
+              <input type="date" id="dob" name="dob" required>
+            </div>
+
+            <div class="form-group">
+              <label class="field-label" for="cnic">CNIC number</label>
+              <input type="text" id="cnic" name="cnic" placeholder="42101-1234567-1" maxlength="15" required>
+            </div>
+
+            <div class="form-group">
+              <label class="field-label" for="email">Email <span class="optional-tag">(optional)</span></label>
+              <input type="email" id="email" name="email" placeholder="you@example.com">
+            </div>
+
+            <div class="form-group">
+              <label class="field-label" for="mobile">Mobile number</label>
+              <div class="phone-input-wrap">
+                <span class="phone-prefix">🇵🇰 +92</span>
+                <input type="tel" id="mobile" name="mobile" placeholder="03XX XXXXXXX" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="field-label">Marital status</label>
+              <div class="pill-group">
+                <label class="pill-option">
+                  <input type="radio" name="maritalStatus" value="Single" required>
+                  <span>Single</span>
+                </label>
+                <label class="pill-option">
+                  <input type="radio" name="maritalStatus" value="Married">
+                  <span>Married</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="field-label" for="whatsapp">WhatsApp number <span class="optional-tag">(if different)</span></label>
+              <div class="phone-input-wrap">
+                <span class="phone-prefix">🇵🇰 +92</span>
+                <input type="tel" id="whatsapp" name="whatsapp" placeholder="03XX XXXXXXX">
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 3: Your Home -->
+        <section class="card">
+          <div class="section-header">
+            <span class="step-badge">3</span>
+            <div>
+              <h2 class="section-title">Your home</h2>
+              <p class="section-desc">We deliver to this address and verify it with your utility bill.</p>
+            </div>
+          </div>
+
+          <div class="field-grid">
+            <div class="form-group">
+              <label class="field-label" for="address">House and street</label>
+              <input type="text" id="address" name="address" placeholder="House number, street, block" required>
+            </div>
+
+            <div class="form-group">
+              <label class="field-label" for="area">Area</label>
+              <select id="area" name="area" required>
+                <option value="">Choose one</option>
+                <option value="DHA (Phase 1 - 8)">DHA (Phase 1 - 8)</option>
+                <option value="Clifton">Clifton</option>
+                <option value="PECHS">PECHS</option>
+                <option value="Gulshan-e-Iqbal">Gulshan-e-Iqbal</option>
+                <option value="Gulistan-e-Johar">Gulistan-e-Johar</option>
+                <option value="North Nazimabad">North Nazimabad</option>
+                <option value="Federal B Area">Federal B Area</option>
+                <option value="Bahria Town Karachi">Bahria Town Karachi</option>
+                <option value="Malir / Cantt">Malir / Cantt</option>
+                <option value="Korangi / Landhi">Korangi / Landhi</option>
+                <option value="Other Karachi Area">Other Karachi Area</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="field-label">Is this home...</label>
+              <div class="pill-group">
+                <label class="pill-option">
+                  <input type="radio" name="homeStatus" value="Owned" required>
+                  <span>Owned</span>
+                </label>
+                <label class="pill-option">
+                  <input type="radio" name="homeStatus" value="Rented">
+                  <span>Rented</span>
+                </label>
+                <label class="pill-option">
+                  <input type="radio" name="homeStatus" value="Family home">
+                  <span>Family home</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="field-label">How long have you lived here?</label>
+              <div class="pill-group">
+                <label class="pill-option">
+                  <input type="radio" name="homeDuration" value="Under 1 year" required>
+                  <span>Under 1 year</span>
+                </label>
+                <label class="pill-option">
+                  <input type="radio" name="homeDuration" value="1 to 3 years">
+                  <span>1 to 3 years</span>
+                </label>
+                <label class="pill-option">
+                  <input type="radio" name="homeDuration" value="Over 3 years">
+                  <span>Over 3 years</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 4: Work and Income -->
+        <section class="card">
+          <div class="section-header">
+            <span class="step-badge">4</span>
+            <div>
+              <h2 class="section-title">Work and income</h2>
+              <p class="section-desc">This helps us offer a plan you can comfortably pay.</p>
+            </div>
+          </div>
+
+          <div class="field-grid">
+            <div class="form-group">
+              <label class="field-label">Source of income</label>
+              <div class="pill-group">
+                <label class="pill-option">
+                  <input type="radio" name="incomeSource" value="Job" required>
+                  <span>Job</span>
+                </label>
+                <label class="pill-option">
+                  <input type="radio" name="incomeSource" value="Business">
+                  <span>Business</span>
+                </label>
+                <label class="pill-option">
+                  <input type="radio" name="incomeSource" value="Both">
+                  <span>Both</span>
+                </label>
+                <label class="pill-option">
+                  <input type="radio" name="incomeSource" value="Other">
+                  <span>Other</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="field-label" for="jobTitle">Job title or type of business</label>
+              <input type="text" id="jobTitle" name="jobTitle" placeholder="e.g. Sales Manager / Garment Shop" required>
+            </div>
+
+            <div class="form-group">
+              <label class="field-label" for="employerName">Employer or business name</label>
+              <input type="text" id="employerName" name="employerName" placeholder="Company or shop name" required>
+            </div>
+
+            <div class="form-group">
+              <label class="field-label" for="workAddress">Work address <span class="optional-tag">(optional)</span></label>
+              <input type="text" id="workAddress" name="workAddress" placeholder="Office or shop location">
+            </div>
+
+            <div class="form-group">
+              <label class="field-label" for="monthlyIncome">Monthly income</label>
+              <select id="monthlyIncome" name="monthlyIncome" required>
+                <option value="">Choose one</option>
+                <option value="Rs. 40,000 - 60,000">Rs. 40,000 - 60,000</option>
+                <option value="Rs. 60,000 - 100,000">Rs. 60,000 - 100,000</option>
+                <option value="Rs. 100,000 - 150,000">Rs. 100,000 - 150,000</option>
+                <option value="Rs. 150,000 - 250,000">Rs. 150,000 - 250,000</option>
+                <option value="Over Rs. 250,000">Over Rs. 250,000</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="field-label">Time in this job or business</label>
+              <div class="pill-group">
+                <label class="pill-option">
+                  <input type="radio" name="workDuration" value="Under 1 year" required>
+                  <span>Under 1 year</span>
+                </label>
+                <label class="pill-option">
+                  <input type="radio" name="workDuration" value="1 to 3 years">
+                  <span>1 to 3 years</span>
+                </label>
+                <label class="pill-option">
+                  <input type="radio" name="workDuration" value="Over 3 years">
+                  <span>Over 3 years</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-group field-full">
+              <label class="field-label">Do you have a bank account?</label>
+              <div class="pill-group">
+                <label class="pill-option">
+                  <input type="radio" name="bankAccount" value="Yes" required>
+                  <span>Yes</span>
+                </label>
+                <label class="pill-option">
+                  <input type="radio" name="bankAccount" value="No">
+                  <span>No</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 5: Documents -->
+        <section class="card">
+          <div class="section-header">
+            <span class="step-badge">5</span>
+            <div>
+              <h2 class="section-title">Documents</h2>
+              <p class="section-desc">Have these ready. After you submit, send them to us in the same WhatsApp chat.</p>
+            </div>
+          </div>
+
+          <div class="docs-grid">
+            <div class="doc-item">
+              <div class="doc-icon">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><line x1="7" y1="10" x2="11" y2="10"/><line x1="7" y1="14" x2="17" y2="14"/></svg>
+              </div>
+              <div>
+                <h4>CNIC, front and back</h4>
+                <p>A clear photo of both sides of your original CNIC.</p>
+              </div>
+            </div>
+
+            <div class="doc-item">
+              <div class="doc-icon">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              </div>
+              <div>
+                <h4>Recent utility bill</h4>
+                <p>Electricity, gas or water bill for the address above. It can be in a family member's name.</p>
+              </div>
+            </div>
+
+            <div class="doc-item">
+              <div class="doc-icon">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              </div>
+              <div>
+                <h4>Proof of income</h4>
+                <p>Latest salary slip, or a 3-month bank statement if you run a business.</p>
+              </div>
+            </div>
+
+            <div class="doc-item">
+              <div class="doc-icon">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              </div>
+              <div>
+                <h4>A recent photo of yourself</h4>
+                <p>A clear front-facing photo, like a passport picture.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Consent Checkbox -->
+        <label class="consent-box">
+          <input type="checkbox" id="consentCheck" required>
+          <span>I confirm the information above is true. I agree that Kartz may verify it, and I accept the terms of service and privacy policy. I understand the plan is subject to approval.</span>
+        </label>
+
+      </div>
+
+      <!-- Right Column: Sticky Plan Summary & Submit -->
+      <aside class="sidebar">
+        <div class="card">
+          <h3 class="summary-title">Plan summary</h3>
+          <p class="summary-placeholder" id="summaryEmpty">Choose a product to see your down payment and monthly instalment.</p>
+
+          <div class="summary-details" id="summaryDetails">
+            <div class="summary-row">
+              <span>Selected product</span>
+              <strong id="sumProduct" style="text-align:right; max-width: 170px;">-</strong>
+            </div>
+            <div class="summary-row">
+              <span>Cash price</span>
+              <span id="sumPrice">Rs. 0</span>
+            </div>
+            <div class="summary-row">
+              <span>Down payment (30%)</span>
+              <strong id="sumDown">Rs. 0</strong>
+            </div>
+            <div class="summary-row">
+              <span>Duration</span>
+              <span id="sumMonths">3 months</span>
+            </div>
+            <div class="summary-row total">
+              <span>Monthly instalment</span>
+              <span id="sumMonthly">Rs. 0 / mo</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <button type="submit" class="btn-submit" id="submitBtn">
+            <span>Submit application</span>
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </button>
+          <p class="submit-note">Your application saves directly and our team receives it. Nothing is charged online.</p>
+          <div id="statusAlert" class="alert"></div>
+        </div>
+
+        <div class="card">
+          <ul class="process-list">
+            <li>
+              <span class="process-num">1</span>
+              <span>Send the application and your documents on WhatsApp.</span>
+            </li>
+            <li>
+              <span class="process-num">2</span>
+              <span>We call you to verify your details.</span>
+            </li>
+            <li>
+              <span class="process-num">3</span>
+              <span>Once approved, we deliver. Check the product, then pay the down payment at your door.</span>
+            </li>
+          </ul>
+        </div>
+      </aside>
+    </form>
+  </main>
+
+  <script>
+    // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL HERE:
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyFvzv0FJMh9tCo2PzGf9vDUxCjesh4ABdTAqRJD7N9dDJUgjbIUJDsGmJ9EWnWg80VMQ/exec"
+
+    const form = document.getElementById("instalmentForm");
+    const productSelect = document.getElementById("productSelect");
+    const monthRadios = document.querySelectorAll('input[name="months"]');
+    const cnicInput = document.getElementById("cnic");
+
+    // Summary Elements
+    const summaryEmpty = document.getElementById("summaryEmpty");
+    const summaryDetails = document.getElementById("summaryDetails");
+    const sumProduct = document.getElementById("sumProduct");
+    const sumPrice = document.getElementById("sumPrice");
+    const sumDown = document.getElementById("sumDown");
+    const sumMonths = document.getElementById("sumMonths");
+    const sumMonthly = document.getElementById("sumMonthly");
+
+    let calculatedPlan = {
+      productName: "",
+      productPrice: 0,
+      months: 3,
+      downPayment: 0,
+      monthlyInstalment: 0
+    };
+
+    // Format currency in PKR
+    function formatPKR(amount) {
+      return "Rs. " + Math.round(amount).toLocaleString("en-PK");
+    }
+
+    // Calculate 30% down payment + monthly instalment (with 2.5% monthly markup rate)
+    function updatePlanSummary() {
+      const selectedOption = productSelect.options[productSelect.selectedIndex];
+      const price = parseFloat(selectedOption.getAttribute("data-price")) || 0;
+      const months = parseInt(document.querySelector('input[name="months"]:checked').value, 10);
+
+      if (price <= 0) {
+        summaryEmpty.style.display = "block";
+        summaryDetails.classList.remove("active");
+        return;
+      }
+
+      const downPayment = price * 0.30;
+      const financedAmount = price - downPayment;
+      const totalWithMarkup = financedAmount * (1 + 0.025 * months);
+      const monthlyInstalment = totalWithMarkup / months;
+
+      calculatedPlan = {
+        productName: selectedOption.value,
+        productPrice: price,
+        months: months,
+        downPayment: Math.round(downPayment),
+        monthlyInstalment: Math.round(monthlyInstalment)
+      };
+
+      summaryEmpty.style.display = "none";
+      summaryDetails.classList.add("active");
+
+      sumProduct.textContent = selectedOption.value;
+      sumPrice.textContent = formatPKR(price);
+      sumDown.textContent = formatPKR(downPayment);
+      sumMonths.textContent = `${months} months`;
+      sumMonthly.textContent = `${formatPKR(monthlyInstalment)} / mo`;
+    }
+
+    productSelect.addEventListener("change", updatePlanSummary);
+    monthRadios.forEach(radio => radio.addEventListener("change", updatePlanSummary));
+
+    // Auto-format CNIC (XXXXX-XXXXXXX-X)
+    cnicInput.addEventListener("input", (e) => {
+      let val = e.target.value.replace(/\D/g, "").slice(0, 13);
+      if (val.length > 5 && val.length <= 12) {
+        val = `${val.slice(0, 5)}-${val.slice(5)}`;
+      } else if (val.length > 12) {
+        val = `${val.slice(0, 5)}-${val.slice(5, 12)}-${val.slice(12)}`;
+      }
+      e.target.value = val;
+    });
+
+    // Submit Form Data to Google Sheets
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const submitBtn = document.getElementById("submitBtn");
+      const statusAlert = document.getElementById("statusAlert");
+
+      if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL === "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL") {
+        statusAlert.className = "alert error";
+        statusAlert.textContent = "Please add your Google Apps Script Web App URL in the HTML script tag first.";
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.querySelector("span").textContent = "Submitting...";
+      statusAlert.className = "alert";
+
+      const formData = new FormData(form);
+      const payload = {
+        productName: calculatedPlan.productName,
+        productPrice: calculatedPlan.productPrice,
+        months: calculatedPlan.months,
+        downPayment: calculatedPlan.downPayment,
+        monthlyInstalment: calculatedPlan.monthlyInstalment,
+        fullName: formData.get("fullName"),
+        guardianName: formData.get("guardianName"),
+        dob: formData.get("dob"),
+        cnic: formData.get("cnic"),
+        email: formData.get("email"),
+        mobile: formData.get("mobile"),
+        whatsapp: formData.get("whatsapp"),
+        maritalStatus: formData.get("maritalStatus"),
+        address: formData.get("address"),
+        area: formData.get("area"),
+        homeStatus: formData.get("homeStatus"),
+        homeDuration: formData.get("homeDuration"),
+        incomeSource: formData.get("incomeSource"),
+        jobTitle: formData.get("jobTitle"),
+        employerName: formData.get("employerName"),
+        workAddress: formData.get("workAddress"),
+        monthlyIncome: formData.get("monthlyIncome"),
+        workDuration: formData.get("workDuration"),
+        bankAccount: formData.get("bankAccount")
+      };
+
+      try {
+        await fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(payload)
+        });
+
+        statusAlert.className = "alert success";
+        statusAlert.textContent = "Application submitted successfully! Your details have been saved.";
+        form.reset();
+        updatePlanSummary();
+      } catch (err) {
+        statusAlert.className = "alert error";
+        statusAlert.textContent = "Something went wrong while saving your application. Please try again.";
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.querySelector("span").textContent = "Submit application";
+      }
+    });
+  </script>
+</body>
+</html>
