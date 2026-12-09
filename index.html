@@ -1774,7 +1774,9 @@
           e_agree: "Please confirm the declaration to submit.",
         };
 
-        /* ----- plan maths: 30% down, 2.5% markup per month on the rest ----- */
+        /* ----- plan maths: the same as the store (theme settings Instalments: 30% down, markup per plan length) ----- */
+        var DOWN_PCT = 30;
+        var MARKUP_PCT = { 3: 10.25, 6: 20, 9: 27, 12: 35 };
         var plan = {
           productName: "",
           productPrice: 0,
@@ -1814,13 +1816,12 @@
               "Choose a product";
             return;
           }
-          var down = price * 0.3,
-            financed = price - down,
-            withMarkup = financed * (1 + 0.025 * months);
-          var monthly = withMarkup / months,
-            payable = down + withMarkup;
+          var payable = Math.round(price * (1 + MARKUP_PCT[months] / 100)),
+            down = Math.round((price * DOWN_PCT) / 100),
+            monthly = Math.round((payable - down) / months);
           plan = {
             productName: opt.value,
+            variantId: opt.dataset.variant || "",
             productPrice: price,
             months: months,
             downPayment: Math.round(down),
@@ -2051,6 +2052,7 @@
           var d = new FormData(form);
           var payload = {
             productName: plan.productName,
+            variantId: plan.variantId,
             productPrice: plan.productPrice,
             months: plan.months,
             downPayment: plan.downPayment,
@@ -2082,7 +2084,7 @@
             await fetch(GOOGLE_SCRIPT_URL, {
               method: "POST",
               mode: "no-cors",
-              headers: { "Content-Type": "application/json" },
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
               body: JSON.stringify(payload),
             });
             status.className = "ap-status ok";
@@ -2142,6 +2144,7 @@
             var op = document.createElement("option");
             op.value = o.label;
             op.dataset.price = o.price;
+            op.dataset.variant = o.variantId;
             op.textContent = o.label + " — " + rs(o.price);
             if (o.label === keep) op.selected = true;
             g.appendChild(op);
@@ -2182,6 +2185,7 @@
                   out.push({
                     label: label,
                     price: Math.round(+v.price),
+                    variantId: String(v.id),
                     type: type,
                     handle: p.handle,
                   });
