@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -1160,46 +1160,19 @@
               </header>
               <div class="kz-ap-plan">
                 <div class="kz-ap-prodbox">
+                  <label class="field"
+                    ><span class="ap-lab">Search products</span>
+                    <input
+                      id="productSearch"
+                      type="search"
+                      placeholder="Type a brand or model, e.g. Haier, iPhone, 1.5 ton"
+                      autocomplete="off"
+                    />
+                  </label>
                   <label class="field" data-ap-field="product"
                     ><span class="ap-lab">Product you want on instalments</span>
                     <select id="productSelect" name="product">
-                      <option value="" data-price="0">Choose a product</option>
-                      <option
-                        value="iPhone 15 Pro Max (256GB)"
-                        data-price="445000"
-                      >
-                        iPhone 15 Pro Max (256GB) — Rs 445,000
-                      </option>
-                      <option
-                        value="Samsung Galaxy S24 Ultra"
-                        data-price="389000"
-                      >
-                        Samsung Galaxy S24 Ultra — Rs 389,000
-                      </option>
-                      <option
-                        value="Gree 1.5 Ton Inverter AC"
-                        data-price="168000"
-                      >
-                        Gree 1.5 Ton Inverter AC — Rs 168,000
-                      </option>
-                      <option
-                        value="Dawlance Double Door Refrigerator"
-                        data-price="112000"
-                      >
-                        Dawlance Double Door Refrigerator — Rs 112,000
-                      </option>
-                      <option
-                        value="TCL 55-inch 4K QLED Smart TV"
-                        data-price="145000"
-                      >
-                        TCL 55-inch 4K QLED Smart TV — Rs 145,000
-                      </option>
-                      <option
-                        value="Haier Automatic Washing Machine"
-                        data-price="84000"
-                      >
-                        Haier Automatic Washing Machine — Rs 84,000
-                      </option>
+                      <option value="" data-price="0">Loading products…</option>
                     </select>
                   </label>
                   <dl class="kz-ap-lines">
@@ -2135,8 +2108,118 @@
           }
         });
 
+        /* ----- load every product from the Shopify store ----- */
+        var STORE = "https://j4hyx0-fs.myshopify.com";
+        var EXCLUDE = /instalment markup/i;
+        var allOptions = [];
+        function buildSelect(filter) {
+          var sel = form.product,
+            keep = sel.value;
+          var words = (filter || "")
+            .toLowerCase()
+            .trim()
+            .split(/\s+/)
+            .filter(Boolean);
+          sel.innerHTML = "";
+          var first = document.createElement("option");
+          first.value = "";
+          first.dataset.price = "0";
+          var groups = {},
+            count = 0;
+          allOptions.forEach(function (o) {
+            var hay = (o.label + " " + o.type).toLowerCase();
+            if (
+              words.some(function (w) {
+                return hay.indexOf(w) < 0;
+              })
+            )
+              return;
+            var g = groups[o.type];
+            if (!g) {
+              g = groups[o.type] = document.createElement("optgroup");
+              g.label = o.type;
+            }
+            var op = document.createElement("option");
+            op.value = o.label;
+            op.dataset.price = o.price;
+            op.textContent = o.label + " — " + rs(o.price);
+            if (o.label === keep) op.selected = true;
+            g.appendChild(op);
+            count++;
+          });
+          first.textContent = count
+            ? "Choose a product (" + count + ")"
+            : "No products match your search";
+          sel.insertBefore(first, sel.firstChild);
+          Object.keys(groups)
+            .sort()
+            .forEach(function (k) {
+              sel.appendChild(groups[k]);
+            });
+          if (!sel.value) first.selected = true;
+          updatePlan();
+        }
+        async function loadProducts() {
+          var page = 1,
+            out = [];
+          try {
+            while (page < 40) {
+              var r = await fetch(
+                STORE + "/products.json?limit=250&page=" + page,
+              );
+              var list = (await r.json()).products || [];
+              list.forEach(function (p) {
+                if (EXCLUDE.test(p.title)) return;
+                var type = p.product_type || "Other";
+                var vs = p.variants.filter(function (v) {
+                  return v.available;
+                });
+                vs.forEach(function (v) {
+                  var label =
+                    vs.length > 1 && v.title !== "Default Title"
+                      ? p.title + " — " + v.title
+                      : p.title;
+                  out.push({
+                    label: label,
+                    price: Math.round(+v.price),
+                    type: type,
+                    handle: p.handle,
+                  });
+                });
+              });
+              if (list.length < 250) break;
+              page++;
+            }
+            allOptions = out.sort(function (a, b) {
+              return a.label.localeCompare(b.label);
+            });
+            buildSelect("");
+            // A link like index.html?product=<handle> preselects that product
+            var h = new URLSearchParams(location.search).get("product");
+            var hit =
+              h &&
+              allOptions.find(function (o) {
+                return o.handle === h;
+              });
+            if (hit) form.product.value = hit.label;
+            updatePlan();
+            progress();
+          } catch (x) {
+            form.product.innerHTML =
+              '<option value="" data-price="0">Could not load products. Refresh the page.</option>';
+          }
+        }
+        document
+          .getElementById("productSearch")
+          .addEventListener("input", function (e) {
+            e.stopPropagation();
+            buildSelect(e.target.value);
+            progress();
+          });
+
         updatePlan();
         progress();
+        loadProducts();
       })();
     </script>
   </body>
